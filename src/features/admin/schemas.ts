@@ -20,6 +20,23 @@ export const buildingSchema = z.object({
   address: z.string().trim().max(160).optional(),
 });
 
+export const offerSchema = z.object({
+  enabled: z.boolean(),
+  eyebrow: z.string().trim().min(2, "Enter a short label").max(40),
+  title: z.string().trim().min(2, "Enter a title").max(60),
+  highlight: z.string().trim().min(2, "Enter the highlight").max(60),
+  message: z.string().trim().min(8, "Enter a short message").max(220),
+  buttonLabel: z.string().trim().min(2, "Enter the button label").max(24),
+  buttonHref: z
+    .string()
+    .trim()
+    .min(1, "Enter a page path")
+    .max(120)
+    .refine((value) => value.startsWith("/") && !value.startsWith("//") && !value.includes("://"), {
+      message: "Use a path on this site, like / or /cart",
+    }),
+});
+
 export const orderStatusSchema = z.object({
   orderId: z.string().uuid(),
   status: z.enum(ORDER_STATUSES),
@@ -29,3 +46,4 @@ export const orderStatusSchema = z.object({
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type BuildingInput = z.infer<typeof buildingSchema>;
+export type OfferInput = z.infer<typeof offerSchema>;

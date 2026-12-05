@@ -8,7 +8,7 @@ export const metadata = { title: "Cart" };
 async function CartContent() {
   const settings = await getCheckoutSettings();
   return (
-    <CartView deliveryFee={settings.deliveryFee} minimumOrder={settings.minimumOrder} isOpen={settings.isOpen} />
+    <CartView minimumOrder={settings.minimumOrder} isOpen={settings.isOpen} />
   );
 }
 

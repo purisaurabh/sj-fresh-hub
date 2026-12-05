@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
+import { FreeDeliveryCelebration } from "@/components/cart/FreeDeliveryCelebration";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { MobileNavChrome } from "@/components/layout/MobileNavChrome";
 import { ShopShell } from "@/components/layout/ShopShell";
@@ -53,6 +54,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       <Suspense fallback={null}>
         <ShopPushPrompt />
       </Suspense>
+      <FreeDeliveryCelebration />
     </div>
   );
 }

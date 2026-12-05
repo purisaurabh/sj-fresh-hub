@@ -41,7 +41,6 @@ async function CheckoutContent() {
         buildings={buildings}
         defaultBuildingId={profile.building_id}
         isOpen={settings.isOpen}
-        deliveryFee={settings.deliveryFee}
         minimumOrder={settings.minimumOrder}
         shopPhone={settings.shopPhone}
       />

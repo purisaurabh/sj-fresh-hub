@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { calculateCartTotals } from "@/lib/money";
+import { calculateCartTotals, deliveryFeeForSubtotal } from "@/lib/money";
 import { isValidQuantityStep, nextQuantity } from "@/features/products/quantity";
 
 export type CartItem = {
@@ -121,9 +121,8 @@ export function useCartHydrated() {
   return hydrated;
 }
 
-export function selectCartTotals(items: CartItem[], deliveryFee: number) {
-  return calculateCartTotals(
-    items.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity })),
-    deliveryFee,
-  );
+export function selectCartTotals(items: CartItem[]) {
+  const lines = items.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity }));
+  const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+  return calculateCartTotals(lines, deliveryFeeForSubtotal(subtotal));
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { endOfShopDayIso, formatDateTime, formatPhone, isIsoDateOnly, startOfShopDayIso } from "@/lib/datetime";
+import { isNextDayDeliveryOrder } from "@/lib/delivery-window";
 
 describe("datetime helpers", () => {
   it("formats an ISO timestamp for India locale", () => {
@@ -22,5 +23,13 @@ describe("datetime helpers", () => {
 
   it("converts a shop calendar day to an inclusive UTC end", () => {
     expect(endOfShopDayIso("2026-10-14")).toBe("2026-10-14T18:29:59.999Z");
+  });
+
+  it("treats 3:00 PM through 11:59 PM in India as next-day delivery", () => {
+    expect(isNextDayDeliveryOrder(new Date("2026-12-05T09:30:00+05:30"))).toBe(false);
+    expect(isNextDayDeliveryOrder(new Date("2026-12-05T14:59:00+05:30"))).toBe(false);
+    expect(isNextDayDeliveryOrder(new Date("2026-12-05T15:00:00+05:30"))).toBe(true);
+    expect(isNextDayDeliveryOrder(new Date("2026-12-05T23:59:00+05:30"))).toBe(true);
+    expect(isNextDayDeliveryOrder(new Date("2026-12-06T00:00:00+05:30"))).toBe(false);
   });
 });

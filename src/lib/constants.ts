@@ -1,3 +1,5 @@
+export const FREE_DELIVERY_MINIMUM = 200;
+export const PAID_DELIVERY_FEE = 20;
 export const LOW_STOCK_THRESHOLD = 5;
 export const PRODUCT_IMAGE_BUCKET = "product-images";
 export const MAX_PRODUCT_IMAGE_BYTES = 200 * 1024;
@@ -12,7 +14,7 @@ export const SHOP_HOURS_TITLE = "Order and delivery hours";
 export const SHOP_HOURS_MESSAGE =
   "We accept orders from 9:00 AM to 12:00 PM. We deliver only from 3:00 PM to 6:00 PM.";
 export const SHOP_HOURS_DONE_EVENT = "sj-fresh-hub:shop-hours-done";
-export const SHOP_HOURS_SEEN_KEY = "sj-fresh-hub-shop-hours-seen-v2";
+export const SHOP_HOURS_SEEN_KEY = "sj-fresh-hub-shop-hours-seen-v3";
 export const PUSH_PROMPT_SEEN_KEY = "sj-fresh-hub-push-prompt-seen-v2";
 
 export const USER_ROLES = ["customer", "admin"] as const;

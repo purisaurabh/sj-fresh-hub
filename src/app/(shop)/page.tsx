@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { OfferPopup } from "@/components/shop/OfferPopup";
 import { CatalogSkeleton } from "@/components/shop/CatalogSkeleton";
 import { EmptyState } from "@/components/shop/EmptyState";
 import { HeroBanner } from "@/components/shop/HeroBanner";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ShopCatalogFilters } from "@/components/shop/ShopCatalogFilters";
 import { getPublicCatalog } from "@/features/products/queries";
-import { getPublicSettings } from "@/features/settings/queries";
+import { getHomeOffer, getPublicSettings } from "@/features/settings/queries";
 import { filterShopCatalog, parseShopCatalogFilter, shopCatalogHref } from "@/features/shop/catalog-filter";
 import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
 import type { StorefrontProduct } from "@/features/products/types";
@@ -131,9 +132,20 @@ function HeroFallback() {
   return <div className="h-48 animate-pulse rounded-xl bg-forest/80" aria-hidden="true" />;
 }
 
+async function HomeOffer() {
+  const offer = await getHomeOffer();
+  if (!offer) {
+    return null;
+  }
+  return <OfferPopup offer={offer} />;
+}
+
 export default function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <div className="flex flex-col gap-6">
+      <Suspense fallback={null}>
+        <HomeOffer />
+      </Suspense>
       <Suspense
         fallback={
           <>

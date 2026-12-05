@@ -529,6 +529,13 @@ export type Database = {
           announcement_text: string;
           delivery_area_text: string;
           low_stock_threshold: number;
+          offer_enabled: boolean;
+          offer_eyebrow: string;
+          offer_title: string;
+          offer_highlight: string;
+          offer_message: string;
+          offer_button_label: string;
+          offer_button_href: string;
           updated_at: string;
         };
         Insert: {
@@ -544,6 +551,13 @@ export type Database = {
           announcement_text?: string;
           delivery_area_text?: string;
           low_stock_threshold?: number;
+          offer_enabled?: boolean;
+          offer_eyebrow?: string;
+          offer_title?: string;
+          offer_highlight?: string;
+          offer_message?: string;
+          offer_button_label?: string;
+          offer_button_href?: string;
           updated_at?: string;
         };
         Update: {
@@ -559,6 +573,13 @@ export type Database = {
           announcement_text?: string;
           delivery_area_text?: string;
           low_stock_threshold?: number;
+          offer_enabled?: boolean;
+          offer_eyebrow?: string;
+          offer_title?: string;
+          offer_highlight?: string;
+          offer_message?: string;
+          offer_button_label?: string;
+          offer_button_href?: string;
           updated_at?: string;
         };
         Relationships: [];

@@ -1,9 +1,16 @@
+import { FREE_DELIVERY_MINIMUM, PAID_DELIVERY_FEE } from "@/lib/constants";
+
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 export function lineTotal(unitPrice: number, quantity: number): number {
   return roundMoney(unitPrice * quantity);
+}
+
+/** ₹20 below ₹200. ₹200 and above is free. */
+export function deliveryFeeForSubtotal(subtotal: number): number {
+  return roundMoney(subtotal) < FREE_DELIVERY_MINIMUM ? PAID_DELIVERY_FEE : 0;
 }
 
 export function calculateCartTotals(

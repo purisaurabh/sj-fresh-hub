@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateCartTotals, lineTotal, roundMoney } from "@/lib/money";
+import { calculateCartTotals, deliveryFeeForSubtotal, lineTotal, roundMoney } from "@/lib/money";
 
 describe("money helpers", () => {
   it("rounds to two decimal places", () => {
@@ -19,5 +19,11 @@ describe("money helpers", () => {
     expect(totals.subtotal).toBe(130);
     expect(totals.deliveryFee).toBe(20);
     expect(totals.total).toBe(150);
+  });
+
+  it("charges 20 below 200 and drops the fee at 200", () => {
+    expect(deliveryFeeForSubtotal(199.99)).toBe(20);
+    expect(deliveryFeeForSubtotal(200)).toBe(0);
+    expect(deliveryFeeForSubtotal(260)).toBe(0);
   });
 });

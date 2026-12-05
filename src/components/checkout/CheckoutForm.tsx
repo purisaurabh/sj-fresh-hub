@@ -14,6 +14,8 @@ import type { SavedAddress } from "@/features/addresses/queries";
 import type { ActiveBuilding } from "@/features/buildings/queries";
 import { placeOrder } from "@/features/orders/actions";
 import { selectCartTotals, useCartHydrated, useCartStore } from "@/features/cart/store";
+import { FREE_DELIVERY_MINIMUM } from "@/lib/constants";
+import { isNextDayDeliveryOrder } from "@/lib/delivery-window";
 import { formatInr, formatPriceWithUnit, lineTotal } from "@/lib/money";
 import { withActionOverlay } from "@/lib/ui/action-overlay";
 
@@ -24,7 +26,6 @@ type CheckoutFormProps = {
   buildings: ActiveBuilding[];
   defaultBuildingId?: string | null;
   isOpen: boolean;
-  deliveryFee: number;
   minimumOrder: number;
   shopPhone: string | null;
 };
@@ -36,7 +37,6 @@ export function CheckoutForm({
   buildings,
   defaultBuildingId,
   isOpen,
-  deliveryFee,
   minimumOrder,
   shopPhone,
 }: CheckoutFormProps) {
@@ -49,10 +49,10 @@ export function CheckoutForm({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<"today" | "next-day" | null>(null);
   const [addressDialog, setAddressDialog] = useState<"add" | "edit" | null>(null);
   const [editingId, setEditingId] = useState<string>();
-  const totals = selectCartTotals(items, deliveryFee);
+  const totals = selectCartTotals(items);
   const belowMinimum = totals.subtotal < minimumOrder;
   const needsAddress = addresses.length === 0 || !addressId;
   const editing = useMemo(
@@ -77,11 +77,11 @@ export function CheckoutForm({
       setAddressDialog("add");
       return;
     }
-    setConfirmOpen(true);
+    setConfirmKind(isNextDayDeliveryOrder(new Date()) ? "next-day" : "today");
   }
 
   async function onPlaceOrder() {
-    setConfirmOpen(false);
+    setConfirmKind(null);
     setPending(true);
     setError(undefined);
     const result = await withActionOverlay(() =>
@@ -229,8 +229,17 @@ export function CheckoutForm({
         </p>
         <p className="flex justify-between text-sm">
           <span>Delivery</span>
-          <span>{formatInr(totals.deliveryFee)}</span>
+          <span className={totals.deliveryFee === 0 ? "font-medium text-forest" : undefined}>
+            {totals.deliveryFee === 0 ? "FREE" : formatInr(totals.deliveryFee)}
+          </span>
         </p>
+        {totals.deliveryFee === 0 ? (
+          <p className="text-sm font-medium text-forest">Free delivery on this order.</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Add {formatInr(FREE_DELIVERY_MINIMUM - totals.subtotal)} more for free delivery.
+          </p>
+        )}
         <p className="flex justify-between font-semibold">
           <span>Total</span>
           <span>{formatInr(totals.total)}</span>
@@ -274,12 +283,21 @@ export function CheckoutForm({
         }}
       />
       <ConfirmDialog
-        open={confirmOpen}
-        title="Place this order?"
-        description={`Pay ${formatInr(totals.total)} in cash on delivery. Please check the address and items before confirming.`}
+        open={confirmKind !== null}
+        title={confirmKind === "next-day" ? "Delivery is tomorrow" : "Place this order?"}
+        description={
+          confirmKind === "next-day"
+            ? `You are ordering after 3:00 PM. We will deliver your order the next day, after 3:00 PM. Pay ${formatInr(totals.total)} in cash when it arrives.`
+            : `Pay ${formatInr(totals.total)} in cash on delivery. Please check the address and items before confirming.`
+        }
         confirmLabel="Place order"
+        cancelLabel={confirmKind === "next-day" ? "Don't place" : "Cancel"}
         pending={pending}
-        onOpenChange={setConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setConfirmKind(null);
+          }
+        }}
         onConfirm={() => void onPlaceOrder()}
       />
     </div>

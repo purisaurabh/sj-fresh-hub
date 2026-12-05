@@ -9,10 +9,10 @@ import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { selectCartTotals, useCartHydrated, useCartStore, type CartItem } from "@/features/cart/store";
 import { formatQuantity } from "@/components/orders/order-status-meta";
+import { FREE_DELIVERY_MINIMUM } from "@/lib/constants";
 import { formatInr, formatPriceWithUnit, lineTotal } from "@/lib/money";
 
 type CartViewProps = {
-  deliveryFee: number;
   minimumOrder: number;
   isOpen: boolean;
 };
@@ -59,11 +59,11 @@ function QuantityStepper({ item }: { item: CartItem }) {
   );
 }
 
-export function CartView({ deliveryFee, minimumOrder, isOpen }: CartViewProps) {
+export function CartView({ minimumOrder, isOpen }: CartViewProps) {
   const items = useCartStore((state) => state.items);
   const removeItem = useCartStore((state) => state.removeItem);
   const clear = useCartStore((state) => state.clear);
-  const totals = selectCartTotals(items, deliveryFee);
+  const totals = selectCartTotals(items);
   const ready = useCartHydrated();
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [clearOpen, setClearOpen] = useState(false);
@@ -194,6 +194,15 @@ export function CartView({ deliveryFee, minimumOrder, isOpen }: CartViewProps) {
                 The shop is closed right now. You can keep items in your cart and check out when ordering opens.
               </p>
             ) : null}
+            {totals.deliveryFee === 0 ? (
+              <p className="mt-3 rounded-xl bg-mint px-3 py-2 text-sm font-medium text-forest">
+                Free delivery on this order.
+              </p>
+            ) : (
+              <p className="mt-3 rounded-xl bg-sunshine/40 px-3 py-2 text-sm text-gray-900">
+                Add {formatInr(FREE_DELIVERY_MINIMUM - totals.subtotal)} more for free delivery.
+              </p>
+            )}
             {belowMinimum ? (
               <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 Add {formatInr(minimumOrder - totals.subtotal)} more to reach the minimum order of {formatInr(minimumOrder)}.

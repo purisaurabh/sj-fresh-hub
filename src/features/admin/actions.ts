@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actionError, actionSuccess, type ActionResult } from "@/lib/action-result";
 import { requireAdmin } from "@/features/auth/session";
-import { buildingSchema, categorySchema, orderStatusSchema, productSchema } from "@/features/admin/schemas";
+import { buildingSchema, categorySchema, offerSchema, orderStatusSchema, productSchema } from "@/features/admin/schemas";
 import { mapOrderError } from "@/features/orders/errors";
 import { notifyAfterCommit } from "@/features/notifications/notify";
 import { slugify } from "@/lib/slug";
@@ -352,4 +352,33 @@ export async function deleteBuilding(buildingId: string): Promise<ActionResult> 
   revalidateStorefront();
   revalidatePath("/admin/buildings");
   return actionSuccess("Building deleted.");
+}
+
+export async function saveHomeOffer(input: unknown): Promise<ActionResult> {
+  const parsed = offerSchema.safeParse(input);
+  if (!parsed.success) {
+    return actionError(parsed.error.issues[0]?.message ?? "Check the offer details.");
+  }
+
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("settings")
+    .update({
+      offer_enabled: parsed.data.enabled,
+      offer_eyebrow: parsed.data.eyebrow,
+      offer_title: parsed.data.title,
+      offer_highlight: parsed.data.highlight,
+      offer_message: parsed.data.message,
+      offer_button_label: parsed.data.buttonLabel,
+      offer_button_href: parsed.data.buttonHref,
+    })
+    .eq("id", 1);
+
+  if (error) {
+    return actionError("Could not save the offer. Apply the latest database migration, then try again.");
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/offers");
+  return actionSuccess(parsed.data.enabled ? "Offer is now showing on the home page." : "Offer hidden from the home page.");
 }
