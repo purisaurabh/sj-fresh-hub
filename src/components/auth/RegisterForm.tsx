@@ -21,6 +21,7 @@ type RegisterFormProps = {
 
 export function RegisterForm({ buildings, next }: RegisterFormProps) {
   const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -33,7 +34,7 @@ export function RegisterForm({ buildings, next }: RegisterFormProps) {
     setPending(true);
     setError(undefined);
     const result = await withActionOverlay(() =>
-      registerUser({ fullName, phone, password, confirmPassword, buildingId, next }),
+      registerUser({ fullName, email, phone, password, confirmPassword, buildingId, next }),
     );
     setPending(false);
     if (!result.ok) {
@@ -47,7 +48,7 @@ export function RegisterForm({ buildings, next }: RegisterFormProps) {
         <p className="text-xs font-semibold tracking-[0.16em] text-forest">JOIN SJ FRESH HUB</p>
         <h1 className="mt-2 text-lg font-semibold text-gray-900 md:text-3xl">Create your account</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          We currently deliver only to selected buildings. Sign up with your mobile number and a password.
+          We currently deliver only to selected buildings. Sign up with your mobile number. Your email is used if you forget the password.
         </p>
       </div>
       <AuthFormStatus error={error} />
@@ -61,6 +62,18 @@ export function RegisterForm({ buildings, next }: RegisterFormProps) {
             placeholder="Your name"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className={authInputClassName}
+            placeholder="you@email.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
           />
         </div>
         <div className="space-y-2">

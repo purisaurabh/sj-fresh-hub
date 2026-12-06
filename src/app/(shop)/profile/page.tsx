@@ -107,6 +107,7 @@ async function ProfileContent() {
             buildings={buildings}
             defaultValues={{
               fullName: profile.full_name,
+              email: profile.email ?? "",
               buildingId: profile.building_id ?? "",
             }}
           />

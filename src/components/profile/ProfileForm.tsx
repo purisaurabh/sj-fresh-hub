@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, ChevronDown, Lock, UserRound } from "lucide-react";
+import { Building2, ChevronDown, Lock, Mail, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { profileUpdateSchema } from "@/features/auth/schemas";
 import { updateProfile } from "@/features/profile/actions";
@@ -16,6 +16,7 @@ type ProfileFormProps = {
   phone: string;
   defaultValues: {
     fullName: string;
+    email: string;
     buildingId: string;
   };
   buildings: ActiveBuilding[];
@@ -25,15 +26,19 @@ const fieldIconClass = "pointer-events-none absolute top-1/2 left-3.5 size-4 -tr
 
 export function ProfileForm({ phone, defaultValues, buildings }: ProfileFormProps) {
   const [fullName, setFullName] = useState(defaultValues.fullName);
+  const [email, setEmail] = useState(defaultValues.email);
   const [buildingId, setBuildingId] = useState(defaultValues.buildingId);
   const [saved, setSaved] = useState(defaultValues);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const changed = fullName.trim() !== saved.fullName.trim() || buildingId !== saved.buildingId;
+  const changed =
+    fullName.trim() !== saved.fullName.trim() ||
+    email.trim().toLowerCase() !== saved.email.trim().toLowerCase() ||
+    buildingId !== saved.buildingId;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = profileUpdateSchema.safeParse({ fullName, buildingId });
+    const parsed = profileUpdateSchema.safeParse({ fullName, email, buildingId });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check the profile form.");
       return;
@@ -47,7 +52,11 @@ export function ProfileForm({ phone, defaultValues, buildings }: ProfileFormProp
       setError(result.error);
       return;
     }
-    setSaved({ fullName: parsed.data.fullName, buildingId: parsed.data.buildingId });
+    setSaved({
+      fullName: parsed.data.fullName,
+      email: parsed.data.email,
+      buildingId: parsed.data.buildingId,
+    });
     toast.success(result.message ?? "Profile updated");
   }
 
@@ -67,6 +76,23 @@ export function ProfileForm({ phone, defaultValues, buildings }: ProfileFormProp
             onChange={(event) => setFullName(event.target.value)}
           />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email">Email</Label>
+        <div className="relative">
+          <Mail className={fieldIconClass} aria-hidden="true" />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="h-12 bg-input pl-10 text-base md:text-base"
+            placeholder="you@email.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">We send password reset links to this address.</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -120,6 +146,7 @@ export function ProfileForm({ phone, defaultValues, buildings }: ProfileFormProp
             className="h-12"
             onClick={() => {
               setFullName(saved.fullName);
+              setEmail(saved.email);
               setBuildingId(saved.buildingId);
               setError(undefined);
             }}

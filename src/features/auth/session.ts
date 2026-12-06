@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { loginHref } from "@/lib/auth/next-path";
-import { toInternalEmail } from "@/lib/auth/phone";
 import { requestPath } from "@/lib/auth/request-path";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -12,7 +11,7 @@ import { type Tables } from "@/types/database.types";
 
 export type Profile = Pick<
   Tables<"profiles">,
-  "id" | "full_name" | "phone" | "role" | "building_id"
+  "id" | "full_name" | "phone" | "email" | "role" | "building_id"
 >;
 
 export const getAuthContext = cache(async () => {
@@ -33,22 +32,26 @@ export const getAuthContext = cache(async () => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, phone, role, building_id")
+    .select("id, full_name, phone, email, role, building_id")
     .eq("id", user.id)
     .maybeSingle();
 
   return { supabase, user, profile };
 });
 
-export async function createAuthUserForPhone(phone: string, password: string) {
+export async function createAuthUserForPhone(phone: string, password: string, email: string) {
   const admin = createAdminSupabaseClient();
   const { data, error } = await admin.auth.admin.createUser({
-    email: toInternalEmail(phone),
+    email,
     password,
     email_confirm: true,
     user_metadata: { phone },
   });
   if (error || !data.user) {
+    const message = error?.message ?? "";
+    if (/already|registered|exists/i.test(message)) {
+      throw new Error("This email is already registered. Log in or use forgot password.");
+    }
     throw new Error("Could not create the account.");
   }
   return data.user;

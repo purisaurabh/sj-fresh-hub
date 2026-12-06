@@ -60,6 +60,11 @@ export function LoginForm({ next }: { next?: string | null }) {
           value={password}
           onChange={setPassword}
         />
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-sm font-semibold text-forest underline-offset-2 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <Button className="h-12 w-full text-base font-semibold" disabled={pending} type="submit">
           {pending ? "Logging in…" : "Log in"}
         </Button>
