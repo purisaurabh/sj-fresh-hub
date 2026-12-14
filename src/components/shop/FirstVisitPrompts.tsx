@@ -54,18 +54,18 @@ export function FirstVisitPrompts() {
                 <ShoppingBag className="size-4" aria-hidden="true" />
               </span>
               <p className="mt-3 text-[11px] font-semibold tracking-wide text-forest uppercase">Orders</p>
-              <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">9:00 AM – 12:00 PM</p>
+              <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">6:00 AM – 6:30 PM</p>
             </div>
             <div className="rounded-2xl bg-sunshine/35 px-3 py-3">
               <span className="flex size-8 items-center justify-center rounded-xl bg-white text-forest">
                 <Truck className="size-4" aria-hidden="true" />
               </span>
               <p className="mt-3 text-[11px] font-semibold tracking-wide text-forest uppercase">Delivery</p>
-              <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">3:00 PM – 6:00 PM</p>
+              <p className="mt-1 text-sm font-semibold leading-snug text-gray-900">8:00 PM – 10:00 PM</p>
             </div>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Place your order in the morning. We deliver only in the afternoon window.
+            Place your order by 6:30 PM. We deliver between 8:00 PM and 10:00 PM.
           </p>
           <Button type="button" className="mt-4 h-12 w-full bg-forest text-white hover:bg-forest/90" onClick={close}>
             Got it
